@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dzikir Fida'</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#059669">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon.png">
+    
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+        }
+        * { box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background-color: var(--bg); color: var(--text); 
+            margin: 0; padding: 0 0 80px 0; /* Padding bawah agar tidak tertutup */
+        }
+        
+        /* App Header */
+        .app-header {
+            background: var(--primary-dark);
+            color: white;
+            padding: 20px 20px 30px 20px;
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .app-header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+        .app-header p { margin: 5px 0 0 0; font-size: 13px; opacity: 0.9; }
+
+        .container { padding: 20px; max-width: 500px; margin: -20px auto 0 auto; position: relative; z-index: 10; }
+
+        /* Grid Members */
+        .members-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .member-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .member-emoji { font-size: 32px; margin-bottom: 8px; }
+        .member-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+        .member-target { font-size: 11px; color: var(--text-light); background: #f3f4f6; padding: 3px 8px; border-radius: 10px; margin-bottom: 10px; }
+        
+        /* Circular Progress (Custom Bar) */
+        .progress-container { width: 100%; background-color: #e5e7eb; border-radius: 10px; height: 16px; overflow: hidden; position: relative; }
+        .progress-bar { background-color: var(--primary); height: 100%; width: 0%; transition: width 1s ease-in-out; }
+        .progress-text { position: absolute; width: 100%; top: 1px; font-size: 10px; font-weight: bold; color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+
+        /* Input Section (App Style) */
+        .input-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+        .input-card h3 { margin: 0 0 15px 0; font-size: 16px; color: var(--primary-dark); }
+        select, input {
+            width: 100%; padding: 14px; margin-bottom: 15px;
+            border: 1px solid #d1d5db; border-radius: 12px;
+            font-size: 15px; background: #f9fafb;
+            appearance: none; /* Hilangkan panah default select di beberapa browser */
+        }
+        select:focus, input:focus { outline: none; border-color: var(--primary); background: white; }
+        button {
+            width: 100%; padding: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; border: none; border-radius: 12px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+        }
+        button:active { transform: scale(0.98); }
+        button:disabled { background: #9ca3af; box-shadow: none; }
+
+        /* History */
+        .history-card {
+            background: white; border-radius: 20px; padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+        }
+        .history-card h3 { margin: 0 0 15px 0; font-size: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+        .history-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 0; border-bottom: 1px solid #f3f4f6;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .history-info { display: flex; flex-direction: column; }
+        .history-name { font-weight: 600; font-size: 14px; }
+        .history-time { font-size: 11px; color: var(--text-light); }
+        .history-amount { font-weight: bold; color: var(--primary-dark); background: #ecfdf5; padding: 5px 10px; border-radius: 8px; font-size: 14px; }
+        
+        #statusKoneksi { text-align: center; font-size: 11px; margin-top: 10px; color: var(--text-light); }
+    </style>
+</head>
+<body>
+
+<div class="app-header">
+    <h1>Tabungan Dzikir Fida'</h1>
+    <p>Target: 70.000 per Anggota Keluarga</p>
+</div>
+
+<div class="container">
+    <div class="members-grid">
+        <div class="member-card" id="card-ayah">
+            <div class="member-emoji">👨</div>
+            <div class="member-name">Ayah</div>
+            <div class="member-target" id="text-ayah">0 / 70k</div>
+            <div class="progress-container"><div class="progress-bar" id="bar-ayah"></div><div class="progress-text" id="pct-ayah">0%</div></div>
+        </div>
+        <div class="member-card" id="card-ibu">
+            <div class="member-emoji">👩</div>
+            <div class="member-name">Ibu</div>
+            <div class="member-target" id="text-ibu">0 / 70k</div>
+            <div class="progress-container"><div class="progress-bar" id="bar-ibu"></div><div class="progress-text" id="pct-ibu">0%</div></div>
+        </div>
+        <div class="member-card" id="card-anak1">
+            <div class="member-emoji">👦</div>
+            <div class="member-name">Anak 1</div>
+            <div class="member-target" id="text-anak1">0 / 70k</div>
+            <div class="progress-container"><div class="progress-bar" id="bar-anak1"></div><div class="progress-text" id="pct-anak1">0%</div></div>
+        </div>
+        <div class="member-card" id="card-anak2">
+            <div class="member-emoji">👦</div>
+            <div class="member-name">Anak 2</div>
+            <div class="member-target" id="text-anak2">0 / 70k</div>
+            <div class="progress-container"><div class="progress-bar" id="bar-anak2"></div><div class="progress-text" id="pct-anak2">0%</div></div>
+        </div>
+    </div>
+
+    <div class="input-card">
+        <h3>✍️ Setor Dzikir Hari Ini</h3>
+        <select id="anggota">
+            <option value="ayah">👨 Ayah</option>
+            <option value="ibu">👩 Ibu</option>
+            <option value="anak1">👦 Anak 1</option>
+            <option value="anak2">👦 Anak 2</option>
+        </select>
+        <input type="number" id="jumlah" placeholder="Masukkan jumlah (Contoh: 100)" min="1" required>
+        <button id="btnSimpan">Simpan Dzikir</button>
+        <div id="statusKoneksi">⏳ Menghubungkan ke server...</div>
+    </div>
+
+    <div class="history-card">
+        <h3>🕒 Riwayat Terbaru</h3>
+        <div id="historyList">
+            </div>
+    </div>
+</div>
+
+<script type="module">
+    // PWA Service Worker Registration
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js').then(reg => {
+                console.log('PWA tersambung!', reg);
+            }).catch(err => console.log('PWA gagal', err));
+        });
+    }
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDTKaByzavcDFPavox5zPaRC0y5FaGRteM",
+        authDomain: "logika-server-game-polusi.firebaseapp.com",
+        projectId: "logika-server-game-polusi",
+        storageBucket: "logika-server-game-polusi.firebasestorage.app",
+        messagingSenderId: "803222790227",
+        appId: "1:803222790227:web:2ebfa8978a08316ce5e6a6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const dzikirCollection = collection(db, "riwayat_dzikir");
+
+    const TARGET = 70000;
+    const btnSimpan = document.getElementById('btnSimpan');
+    const statusText = document.getElementById('statusKoneksi');
+
+    const members = {
+        "ayah": { nama: "👨 Ayah", bar: "bar-ayah", txt: "text-ayah", pct: "pct-ayah", card: "card-ayah" },
+        "ibu": { nama: "👩 Ibu", bar: "bar-ibu", txt: "text-ibu", pct: "pct-ibu", card: "card-ibu" },
+        "anak1": { nama: "👦 Anak 1", bar: "bar-anak1", txt: "text-anak1", pct: "pct-anak1", card: "card-anak1" },
+        "anak2": { nama: "👦 Anak 2", bar: "bar-anak2", txt: "text-anak2", pct: "pct-anak2", card: "card-anak2" }
+    };
+
+    const q = query(dzikirCollection, orderBy("timestamp", "desc"));
+    
+    onSnapshot(q, (snapshot) => {
+        let totals = { "ayah": 0, "ibu": 0, "anak1": 0, "anak2": 0 };
+        const historyList = document.getElementById('historyList');
+        historyList.innerHTML = ''; 
+        let historyCount = 0;
+
+        snapshot.forEach((doc) => {
+            const data = doc.data();
+            if(totals[data.idAnggota] !== undefined) totals[data.idAnggota] += data.jumlah;
+
+            if(historyCount < 5) { // Tampilkan 5 terbaru biar rapi
+                let waktuText = "Baru saja";
+                if (data.timestamp) {
+                    const dateObj = data.timestamp.toDate();
+                    waktuText = dateObj.toLocaleDateString('id-ID') + ' • ' + dateObj.toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'});
+                }
+
+                historyList.innerHTML += `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <span class="history-name">${data.namaDisplay}</span>
+                            <span class="history-time">${waktuText}</span>
+                        </div>
+                        <div class="history-amount">+${data.jumlah.toLocaleString('id-ID')}</div>
+                    </div>
+                `;
+                historyCount++;
+            }
+        });
+
+        for (const [id, total] of Object.entries(totals)) {
+            updateUI(id, total);
+        }
+
+        statusText.innerHTML = "🟢 Sinkronisasi Aktif (Real-time)";
+    });
+
+    function updateUI(id, total) {
+        const mem = members[id];
+        let pct = (total / TARGET) * 100;
+        if (pct > 100) pct = 100;
+
+        let displayTotal = total > 1000 ? (total/1000).toFixed(1) + 'k' : total;
+        
+        document.getElementById(mem.txt).innerText = displayTotal + " / 70k";
+        document.getElementById(mem.bar).style.width = pct + '%';
+        
+        const pctEl = document.getElementById(mem.pct);
+        pctEl.innerText = pct.toFixed(0) + '%';
+        if(pct < 15) { pctEl.style.color = "#1f2937"; pctEl.style.textShadow = "none"; } 
+        else { pctEl.style.color = "white"; pctEl.style.textShadow = "0 1px 2px rgba(0,0,0,0.3)"; }
+
+        if (total >= TARGET) {
+            document.getElementById(mem.bar).style.backgroundColor = "#fbbf24";
+            pctEl.innerText = "Selesai!";
+        }
+    }
+
+    btnSimpan.addEventListener('click', async () => {
+        const idAnggota = document.getElementById('anggota').value;
+        const namaDisplay = members[idAnggota].nama;
+        const jumlah = parseInt(document.getElementById('jumlah').value);
+
+        if (isNaN(jumlah) || jumlah <= 0) return alert("Masukkan jumlah dzikir!");
+
+        btnSimpan.disabled = true;
+        btnSimpan.innerText = "⏳ Mencatat...";
+
+        try {
+            await addDoc(dzikirCollection, {
+                idAnggota: idAnggota,
+                namaDisplay: namaDisplay,
+                jumlah: jumlah,
+                timestamp: serverTimestamp() 
+            });
+            document.getElementById('jumlah').value = ''; 
+        } catch (e) {
+            alert("Gagal koneksi ke database.");
+        } finally {
+            btnSimpan.disabled = false;
+            btnSimpan.innerText = "Simpan Dzikir";
+        }
+    });
+</script>
+
+</body>
+</html>
